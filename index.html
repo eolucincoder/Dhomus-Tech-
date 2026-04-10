@@ -1,0 +1,485 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhomus Tech | Automação Residencial e Corporativa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#4ab2e9',   /* Azul da logo */
+                            purple: '#867bc4', /* Roxo da logo */
+                            dark: '#0a0a0a',   /* Fundo escuro */
+                            gray: '#1f1f1f',   /* Cards */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Syncopate', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-brand': 'linear-gradient(to right, #4ab2e9, #867bc4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos Customizados */
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #307ea8, #867bc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(to right, #4ab2e9, #867bc4);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-gradient::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to right, #867bc4, #4ab2e9);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+            border-radius: inherit;
+        }
+
+        .btn-gradient:hover::before {
+            opacity: 1;
+        }
+
+        /* Efeito de revelar ao rolar (Scroll Reveal) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hover em cards do portizfolio */
+        .portfolio-card img {
+            transition: transform 0.5s ease;
+        }
+        .portfolio-card:hover img {
+            transform: scale(1.05);
+        }
+        .portfolio-card.is-active img {
+            transform: scale(1.05);
+        }
+        .portfolio-overlay {
+            background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.2) 100%);
+        }
+        .portfolio-card.is-active .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-track {
+            transition: transform 0.5s ease;
+        }
+
+        .portfolio-slide {
+            min-width: 100%;
+        }
+
+        .portfolio-arrow {
+            background: rgba(10, 10, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .portfolio-arrow:hover {
+            background: rgba(74, 178, 233, 0.18);
+            border-color: rgba(74, 178, 233, 0.45);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navegação -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-black/80 backdrop-blur-md border-b border-white/5 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">       
+                         <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img src="img/logo.png" alt="Dhomus Tech Logo" class="h-[130px] w-auto object-contain rounded -my-6">
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="text-gray-300 hover:text-white hover:text-brand-blue transition-colors text-sm uppercase tracking-wider font-medium">Início</a>
+                    <a href="#sobre" class="text-gray-300 hover:text-white hover:text-brand-blue transition-colors text-sm uppercase tracking-wider font-medium">Sobre</a>
+                    <a href="#servicos" class="text-gray-300 hover:text-white hover:text-brand-blue transition-colors text-sm uppercase tracking-wider font-medium">Serviços</a>
+                    <a href="#portfolio" class="text-gray-300 hover:text-white hover:text-brand-blue transition-colors text-sm uppercase tracking-wider font-medium">Portfólio</a>
+                    <a href="#contato" class="btn-gradient text-white px-6 py-2 rounded-full font-medium text-sm uppercase tracking-wider shadow-[0_0_15px_rgba(74,178,233,0.3)] hover:shadow-[0_0_25px_rgba(134,123,196,0.5)] transition-all">Orçamento</a>
+                </div>
+
+                <!-- Botão Menu Mobile -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-dark/95 backdrop-blur-lg border-t border-white/10 absolute w-full left-0 top-full">
+            <div class="px-4 pt-2 pb-6 space-y-1 flex flex-col">
+                <a href="#home" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-white border-b border-white/5">Início</a>
+                <a href="#sobre" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-white border-b border-white/5">Sobre</a>
+                <a href="#servicos" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-white border-b border-white/5">Serviços</a>
+                <a href="#portfolio" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-white border-b border-white/5">Portfólio</a>
+                <a href="#contato" class="block px-3 py-3 text-base font-medium text-brand-purple">Solicitar Orçamento</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden min-h-screen flex items-center">
+        <!-- Background -->
+        <div class="absolute inset-0 z-0">
+            <img src="capa-casa-inteligente-13.11.23-810x501.jpg" alt="Smart Home Background" class="w-full h-full object-cover opacity-30">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-[#050505]"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-6 reveal">
+                    <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-gray-300">O Futuro da Sua Casa</span>
+                </div>
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6 reveal" style="transition-delay: 100ms;">
+                    Inteligência e <br>
+                    <span class="text-gradient font-display">Conforto</span><br>
+                   em cada detalhe.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl reveal" style="transition-delay: 200ms;">
+                    A Dhomus Tech transforma imóveis comuns em ambientes extraordinários. Controle iluminação, seguranças, clima e entretenimento na palma da sua mão.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 reveal" style="transition-delay: 300ms;">
+                    <a href="#portfolio" class="btn-gradient text-white text-center px-8 py-4 rounded-full font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(74,178,233,0.3)]">
+                        Ver Nossos Projetos
+                    </a>
+                    <a href="https://wa.me/5562999999999" target="_blank" class="bg-transparent border border-gray-500 hover:border-white text-white text-center px-8 py-4 rounded-full font-bold uppercase tracking-wider transition-all">
+                        Falar com Consultor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre Section -->
+    <section id="sobre" class="py-20 bg-[#050505]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                        <img src="img/mao.png" alt="InstalaÃ§Ã£o Smart Home" class="w-full h-auto">
+                    </div>
+                </div>
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <h2 class="text-brand-blue uppercase tracking-widest text-sm font-bold mb-2">Quem Somos</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold mb-6">Especialistas em <span class="text-gradient">Automação de Alto Padrão</span></h3>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        A <strong>Dhomus Tech</strong> nasceu da paixão por tecnologia e arquitetura em Goiânia. Nosso objetivo é integrar sistemas complexos de forma simples e invisível, valorizando o design do seu imóvel.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-4xl font-display font-bold text-white mb-1">+150</h4>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Projetos Entregues</p>
+                        </div>
+                        <div>
+                            <h4 class="text-4xl font-display font-bold text-white mb-1">100%</h4>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Satisfação</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Serviços Section -->
+    <section id="servicos" class="py-20 bg-brand-dark border-t border-b border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-brand-purple uppercase tracking-widest text-sm font-bold mb-2">O que fazemos</h2>
+                <h3 class="text-3xl md:text-4xl font-bold">Ecossistema <span class="text-gradient">Conectado</span></h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-brand-gray/50 border border-white/5 p-8 rounded-2xl reveal">
+                    <i class="fa-regular fa-lightbulb text-brand-blue text-2xl mb-6 block"></i>
+                    <h4 class="text-xl font-bold mb-3">Iluminação</h4>
+                    <p class="text-gray-400 text-sm">Controle de intensidade e cenas pelo celular ou voz.</p>
+                </div>
+                <div class="bg-brand-gray/50 border border-white/5 p-8 rounded-2xl reveal" style="transition-delay: 100ms;">
+                    <i class="fa-solid fa-shield-halved text-brand-purple text-2xl mb-6 block"></i>
+                    <h4 class="text-xl font-bold mb-3">Segurança</h4>
+                    <p class="text-gray-400 text-sm">Câmeras e fechaduras biométricas integradas.</p>
+                </div>
+                <div class="bg-brand-gray/50 border border-white/5 p-8 rounded-2xl reveal" style="transition-delay: 200ms;">
+                    <i class="fa-solid fa-temperature-arrow-up text-brand-blue text-2xl mb-6 block"></i>
+                    <h4 class="text-xl font-bold mb-3">Clima</h4>
+                    <p class="text-gray-400 text-sm">Ar-condicionado e persianas automáticas.</p>
+                </div>
+                <div class="bg-brand-gray/50 border border-white/5 p-8 rounded-2xl reveal" style="transition-delay: 300ms;">
+                    <i class="fa-solid fa-film text-brand-purple text-2xl mb-6 block"></i>
+                    <h4 class="text-xl font-bold mb-3">Áudio & Vídeo</h4>
+                    <p class="text-gray-400 text-sm">Sistemas de Home Theater e som ambiente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfólio Section -->
+    <section id="portfolio" class="py-24 bg-[#050505]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h2 class="text-brand-blue uppercase tracking-widest text-sm font-bold mb-2">Nosso Portfólio</h2>
+                    <h3 class="text-4xl md:text-5xl font-bold">Trabalhos <span class="text-gradient">Realizados</span></h3>
+                </div>
+                
+            </div>
+
+            <div class="relative reveal">
+                <div class="overflow-hidden rounded-2xl border border-white/10">
+                    <div id="portfolio-track" class="portfolio-track flex">
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/iluminaçao.jpg" alt="Projeto 1" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-blue mb-2">Projeto 1</span>
+                                    <h4 class="text-2xl font-bold text-white">Iluminação inteligente</h4>
+                                    <p class="text-gray-300 text-sm">Cenas, dimerização e automações por presença e horário.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/alexa.png" alt="Projeto 2" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-purple mb-2">Projeto 2</span>
+                                    <h4 class="text-2xl font-bold text-white">App & Alexa </h4>
+                                    <p class="text-gray-300 text-sm">Controle por voz e por aplicativo personalizadas</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/segurança.jpg" alt="Projeto 3" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-blue mb-2">Projeto 3</span>
+                                    <h4 class="text-2xl font-bold text-white">Safe House</h4>
+                                    <p class="text-gray-300 text-sm">Alertas, monitoramentos e cenários automáticos por evento</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/perciana.jpg" alt="Projeto 4" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-purple mb-2">Projeto 4</span>
+                                    <h4 class="text-2xl font-bold text-white">Cortinas & Persiana</h4>
+                                    <p class="text-gray-300 text-sm">Persianas automatizadas com cenas para conforto e privacidade.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/audio.png" alt="Projeto 5" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-blue mb-2">Projeto 5</span>
+                                    <h4 class="text-2xl font-bold text-white">Audio & Vídeo</h4>
+                                    <p class="text-gray-300 text-sm">Som ambiente multiroom e home theater com controle unificado.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-slide">
+                            <div class="portfolio-card relative group cursor-pointer">
+                                <img src="img/cinema1.png" alt="Projeto 6" class="w-full aspect-video object-cover">
+                                <div class="portfolio-overlay absolute inset-0 flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
+                                    <span class="text-sm uppercase tracking-[0.3em] text-brand-purple mb-2">Projeto 6</span>
+                                    <h4 class="text-2xl font-bold text-white">Home Cinema</h4>
+                                    <p class="text-gray-300 text-sm">tela de qualidade, Som, Ar, Cortinas.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="portfolio-prev" type="button" class="portfolio-arrow absolute left-3 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full flex items-center justify-center text-white text-xl" aria-label="Projeto anterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button id="portfolio-next" type="button" class="portfolio-arrow absolute right-3 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full flex items-center justify-center text-white text-xl" aria-label="PrÃ³ximo projeto">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div id="portfolio-dots" class="flex items-center justify-center gap-3 mt-8"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contato Section Simplificada -->
+    <section id="contato" class="py-24 bg-brand-dark border-t border-white/5 text-center relative overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 relative z-10 reveal">
+            <h2 class="text-brand-purple uppercase tracking-widest text-sm font-bold mb-4">Fale Conosco</h2>
+            <h3 class="text-4xl md:text-5xl font-bold mb-8">Pronto para transformar <br><span class="text-gradient">sua casa?</span></h3>
+            <p class="text-gray-400 text-xl mb-12">
+                Clique abaixo para iniciar uma conversa imediata ou ver nossos projetos mais recentes.
+            </p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+                <!-- Botão WhatsApp Principal -->
+                <a href="https://wa.me/5562982447030?text=" target="_blank" class="btn-gradient text-white flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-xl uppercase tracking-wider shadow-[0_0_20px_rgba(74,178,233,0.3)] w-full md:w-auto">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i> Falar no WhatsApp
+                </a>
+                
+                <!-- Botão Instagram Secundário -->
+                <a href="https://www.instagram.com/dhomus.automacao?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="bg-brand-gray border border-white/10 hover:border-brand-purple text-white flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-xl uppercase tracking-wider transition-all w-full md:w-auto">
+                    <i class="fa-brands fa-instagram text-2xl text-brand-purple"></i> Nosso Instagram
+                </a>
+            </div>
+
+            <div class="mt-16 flex flex-col md:flex-row items-center justify-center gap-8 text-gray-500">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Goiânia, GO</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>dhomustechautomação@gmail.com</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <img src="logo-dhomus.jpg" alt="Dhomus Tech" class="h-10 w-auto mx-auto mb-6 opacity-60 grayscale">
+            <p class="text-gray-600 text-sm">&copy; <span id="year"></span> Dhomus Tech. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+
+        const portfolioTrack = document.getElementById('portfolio-track');
+        const portfolioSlides = Array.from(document.querySelectorAll('#portfolio-track .portfolio-slide'));
+        const portfolioCards = Array.from(document.querySelectorAll('#portfolio-track .portfolio-card'));
+        const portfolioPrev = document.getElementById('portfolio-prev');
+        const portfolioNext = document.getElementById('portfolio-next');
+        const portfolioDots = document.getElementById('portfolio-dots');
+        let portfolioIndex = 0;
+
+        function setActivePortfolioCard(card) {
+            portfolioCards.forEach((item) => item.classList.toggle('is-active', item === card));
+        }
+
+        function clearActivePortfolioCards() {
+            portfolioCards.forEach((item) => item.classList.remove('is-active'));
+        }
+
+        function renderPortfolioDots() {
+            portfolioDots.innerHTML = portfolioSlides.map((_, index) => `
+                <button
+                    type="button"
+                    class="h-2.5 w-2.5 rounded-full transition-all ${index === portfolioIndex ? 'bg-white scale-125' : 'bg-white/30'}"
+                    aria-label="Ir para o projeto ${index + 1}"
+                    data-index="${index}">
+                </button>
+            `).join('');
+        }
+
+        function updatePortfolioSlider() {
+            portfolioTrack.style.transform = `translateX(-${portfolioIndex * 100}%)`;
+            renderPortfolioDots();
+        }
+
+        portfolioPrev.addEventListener('click', () => {
+            portfolioIndex = (portfolioIndex - 1 + portfolioSlides.length) % portfolioSlides.length;
+            updatePortfolioSlider();
+        });
+
+        portfolioNext.addEventListener('click', () => {
+            portfolioIndex = (portfolioIndex + 1) % portfolioSlides.length;
+            updatePortfolioSlider();
+        });
+
+        portfolioDots.addEventListener('click', (event) => {
+            const target = event.target.closest('[data-index]');
+            if (!target) return;
+            portfolioIndex = Number(target.dataset.index);
+            updatePortfolioSlider();
+        });
+
+        portfolioCards.forEach((card) => {
+            card.addEventListener('touchstart', () => {
+                setActivePortfolioCard(card);
+            }, { passive: true });
+
+            card.addEventListener('touchmove', (event) => {
+                const touch = event.touches[0];
+                if (!touch) return;
+                const touchedCard = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.portfolio-card');
+                if (touchedCard) {
+                    setActivePortfolioCard(touchedCard);
+                }
+            }, { passive: true });
+
+            card.addEventListener('touchend', () => {
+                window.setTimeout(clearActivePortfolioCards, 180);
+            });
+
+            card.addEventListener('touchcancel', clearActivePortfolioCards);
+        });
+
+        updatePortfolioSlider();
+
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) reveals[i].classList.add("active");
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+    </script>
+</body>
+</html>

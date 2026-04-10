@@ -1,0 +1,83 @@
+/* Estilos Customizados */
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #307ea8, #867bc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(to right, #4ab2e9, #867bc4);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-gradient::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to right, #867bc4, #4ab2e9);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+            border-radius: inherit;
+        }
+
+        .btn-gradient:hover::before {
+            opacity: 1;
+        }
+
+        /* Efeito de revelar ao rolar (Scroll Reveal) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hover em cards do portizfolio */
+        .portfolio-card img {
+            transition: transform 0.5s ease;
+        }
+        .portfolio-card:hover img {
+            transform: scale(1.05);
+        }
+        .portfolio-card.is-active img {
+            transform: scale(1.05);
+        }
+        .portfolio-overlay {
+            background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.2) 100%);
+        }
+        .portfolio-card.is-active .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-track {
+            transition: transform 0.5s ease;
+        }
+
+        .portfolio-slide {
+            min-width: 100%;
+        }
+
+        .portfolio-arrow {
+            background: rgba(10, 10, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .portfolio-arrow:hover {
+            background: rgba(74, 178, 233, 0.18);
+            border-color: rgba(74, 178, 233, 0.45);
+        }
